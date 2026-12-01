@@ -1,0 +1,1092 @@
+/* =====================================================================
+   ALIGNE – aligne-ui.css
+   Nouvelle interface : accueil, amis, création de groupe, invitations,
+   partage de lien, détails du groupe, profil, navigation à 5 onglets.
+
+   ⚠ À charger APRÈS styles.css dans index.html :
+      <link rel="stylesheet" href="styles.css">
+      <link rel="stylesheet" href="aligne-ui.css">
+
+   - Toutes les nouvelles classes commencent par « al- » : aucun conflit
+     avec les classes existantes (.space-card, .bottom-bar, .tab, etc.).
+   - Thème sombre par défaut (comme l'app actuelle) ; le thème clair
+     (body.theme-light, déjà géré par parametre.js) reprend le rendu
+     violet clair des maquettes.
+   - Pour changer la couleur de la marque : modifier --al-primary et
+     --al-primary-2 ci-dessous (un seul endroit).
+   ===================================================================== */
+
+
+/* ---------- 1. JETONS DE DESIGN (couleurs, rayons, ombres) ---------- */
+:root {
+  --al-primary: #5B3CF0;
+  --al-primary-2: #7C3AED;
+  --al-primary-soft: rgba(91, 60, 240, 0.16);
+  --al-gradient: linear-gradient(135deg, #5B3CF0 0%, #7C3AED 100%);
+
+  --al-bg: #0F0F12;
+  --al-surface: #1A1A21;
+  --al-surface-2: #252530;
+  --al-border: #2E2E3A;
+  --al-text: #F4F4F5;
+  --al-muted: #A1A1AA;
+
+  --al-success: #22C55E;
+  --al-success-soft: rgba(34, 197, 94, 0.15);
+  --al-danger: #EF4444;
+  --al-danger-soft: rgba(239, 68, 68, 0.14);
+  --al-warning: #F59E0B;
+  --al-online: #22C55E;
+  --al-offline: #8B8AA8;
+
+  --al-radius-lg: 22px;
+  --al-radius: 18px;
+  --al-radius-sm: 12px;
+  --al-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --al-shadow-primary: 0 8px 22px rgba(91, 60, 240, 0.38);
+
+  --al-nav-h: 68px;
+  --al-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --al-safe-top: env(safe-area-inset-top, 0px);
+  --al-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+body.theme-light {
+  --al-bg: #F5F3FF;
+  --al-surface: #FFFFFF;
+  --al-surface-2: #EEEAFE;
+  --al-border: #E4DFFB;
+  --al-text: #1B1440;
+  --al-muted: #6B6890;
+  --al-primary-soft: #EDE9FE;
+  --al-success-soft: #DCFCE7;
+  --al-danger-soft: #FEE2E2;
+  --al-shadow: 0 6px 18px rgba(91, 60, 240, 0.10);
+  --al-shadow-primary: 0 8px 20px rgba(91, 60, 240, 0.30);
+  background: var(--al-bg);
+}
+
+
+/* ---------- 2. BASE DES ÉCRANS « AL » ---------- */
+/* Un écran de la nouvelle interface = <div class="screen al-screen"> */
+.al-screen {
+  background: var(--al-bg);
+  color: var(--al-text);
+  position: relative;
+}
+/* Halo violet décoratif en haut des écrans (comme sur les maquettes) */
+.al-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  background:
+    radial-gradient(120% 100% at 85% -10%, rgba(124, 58, 237, 0.30), transparent 60%),
+    radial-gradient(90% 80% at 0% 0%, rgba(91, 60, 240, 0.18), transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+.al-screen > * { position: relative; z-index: 1; }
+
+.al-body {
+  flex: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 1.1rem calc(var(--al-nav-h) + var(--al-safe-bottom) + 28px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* Écran sans barre de navigation (ex. création, partage) */
+.al-body.no-nav { padding-bottom: calc(var(--al-safe-bottom) + 28px); }
+
+
+/* ---------- 3. EN-TÊTES ---------- */
+.al-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(var(--al-safe-top) + 14px) 1.1rem 10px;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+}
+.al-header-title {
+  flex: 1;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+.al-header.left .al-header-title { text-align: left; }
+
+.al-icon-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--al-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s;
+}
+.al-icon-btn:active { background: var(--al-primary-soft); }
+.al-icon-btn svg { width: 22px; height: 22px; }
+
+/* Logo ALIGNE (accueil) */
+.al-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+.al-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--al-gradient);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: var(--al-shadow-primary);
+}
+.al-header-spacer { flex: 1; }
+
+
+/* ---------- 4. AVATARS, BADGES, POINTS DE STATUT ---------- */
+.al-avatar {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--al-gradient);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.al-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.al-avatar.sm { width: 36px; height: 36px; font-size: 0.85rem; }
+.al-avatar.lg { width: 64px; height: 64px; font-size: 1.3rem; }
+.al-avatar.xl { width: 112px; height: 112px; font-size: 2.2rem; border: 4px solid var(--al-surface); box-shadow: var(--al-shadow); }
+/* Avatar de groupe : carré arrondi */
+.al-avatar.group { border-radius: 16px; }
+.al-avatar.group img { border-radius: 16px; }
+.al-avatar.group.lg { width: 68px; height: 68px; }
+
+.al-status-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--al-offline);
+  border: 2px solid var(--al-surface);
+}
+.al-status-dot.online { background: var(--al-online); }
+
+.al-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--al-primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.al-badge.red { background: var(--al-danger); }
+/* Pastille de notification sur une icône */
+.al-pip {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--al-danger);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid var(--al-bg);
+  box-sizing: content-box;
+}
+.al-pip:empty, .al-pip[hidden] { display: none; }
+
+.al-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--al-primary-soft);
+  color: var(--al-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+body:not(.theme-light) .al-tag { color: #B7A8FF; }
+
+
+/* ---------- 5. BOUTONS ---------- */
+.al-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  min-height: 50px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s var(--al-ease), opacity 0.15s, box-shadow 0.15s;
+}
+.al-btn:active { transform: scale(0.97); }
+.al-btn:disabled, .al-btn[aria-busy="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+.al-btn.primary { background: var(--al-gradient); color: #fff; box-shadow: var(--al-shadow-primary); }
+.al-btn.outline { background: transparent; border-color: var(--al-primary); color: var(--al-primary); }
+body:not(.theme-light) .al-btn.outline { color: #B7A8FF; border-color: #6D5BF5; }
+.al-btn.soft { background: var(--al-primary-soft); color: var(--al-primary); }
+body:not(.theme-light) .al-btn.soft { color: #C4B8FF; }
+.al-btn.danger { background: transparent; border-color: var(--al-danger); color: var(--al-danger); }
+.al-btn.danger.solid { background: var(--al-danger); color: #fff; }
+
+.al-btn.sm { width: auto; padding: 8px 18px; min-height: 38px; font-size: 0.88rem; }
+.al-btn.xs { width: auto; padding: 6px 14px; min-height: 32px; font-size: 0.8rem; }
+
+/* Bouton en cours de chargement : petit spinner à la place du texte */
+.al-btn[aria-busy="true"]::after, .al-spinner {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: al-spin 0.7s linear infinite;
+  display: inline-block;
+}
+@keyframes al-spin { to { transform: rotate(360deg); } }
+
+
+/* ---------- 6. ACCUEIL ---------- */
+.al-welcome { padding: 6px 0 4px; }
+.al-welcome h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.al-welcome p { margin-top: 6px; color: var(--al-muted); font-size: 1rem; line-height: 1.4; }
+
+/* Bandeau promo « Crée ton groupe » */
+.al-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 18px 0 6px;
+  padding: 18px;
+  border: none;
+  border-radius: var(--al-radius-lg);
+  background: var(--al-gradient);
+  color: #fff;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--al-shadow-primary);
+  -webkit-tap-highlight-color: transparent;
+}
+.al-hero:active { transform: scale(0.985); }
+.al-hero-emoji { font-size: 2.2rem; line-height: 1; }
+.al-hero-text { flex: 1; font-weight: 700; font-size: 1.02rem; line-height: 1.3; }
+.al-hero-chevron { font-size: 1.4rem; opacity: 0.9; }
+
+/* Titres de section */
+.al-section { margin-top: 22px; }
+.al-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.al-section-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+.al-link {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: var(--al-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+body:not(.theme-light) .al-link { color: #B7A8FF; }
+
+/* Deux grosses tuiles d'action */
+.al-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.al-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 10px;
+  background: var(--al-surface);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius);
+  color: var(--al-text);
+  text-align: center;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--al-shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.al-action:active { transform: scale(0.97); border-color: var(--al-primary); }
+.al-action-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: var(--al-primary-soft);
+}
+.al-action.green .al-action-icon { background: var(--al-success-soft); }
+.al-action strong { font-size: 0.95rem; }
+.al-action span.sub-line { font-size: 0.78rem; color: var(--al-muted); }
+
+
+/* ---------- 7. CARTES (groupes, activité, invitations) ---------- */
+.al-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  background: var(--al-surface);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius);
+  box-shadow: var(--al-shadow);
+  color: var(--al-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s var(--al-ease), border-color 0.15s;
+}
+.al-card:active { transform: scale(0.985); border-color: var(--al-primary); }
+.al-card.static { cursor: default; }
+.al-card.static:active { transform: none; border-color: var(--al-border); }
+
+.al-card-main { flex: 1; min-width: 0; }
+.al-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.al-card-sub { margin-top: 2px; font-size: 0.85rem; color: var(--al-muted); }
+.al-card-unread { margin-top: 3px; font-size: 0.82rem; font-weight: 600; color: var(--al-primary); }
+body:not(.theme-light) .al-card-unread { color: #B7A8FF; }
+.al-card-unread::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--al-primary);
+}
+.al-chevron { color: var(--al-muted); font-size: 1.3rem; flex-shrink: 0; }
+
+/* Ligne d'activité récente (plus compacte) */
+.al-activity { padding: 12px 14px; }
+.al-activity .al-card-title { white-space: normal; font-weight: 600; font-size: 0.92rem; line-height: 1.35; }
+.al-time { font-size: 0.78rem; color: var(--al-muted); margin-top: 2px; }
+
+
+/* ---------- 8. NAVIGATION INFÉRIEURE (5 onglets + bouton « + ») ---------- */
+.al-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: calc(var(--al-nav-h) + var(--al-safe-bottom));
+  padding: 6px 4px var(--al-safe-bottom);
+  background: var(--al-surface);
+  border-top: 1px solid var(--al-border);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+}
+.al-nav-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 2px 8px;
+  background: none;
+  border: none;
+  color: var(--al-muted);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s;
+}
+.al-nav-item .al-nav-icon { font-size: 1.35rem; line-height: 1; }
+.al-nav-item.active { color: var(--al-primary); }
+body:not(.theme-light) .al-nav-item.active { color: #B7A8FF; }
+.al-nav-item .al-pip { top: 0; right: calc(50% - 22px); border-color: var(--al-surface); }
+
+/* Bouton central « Créer » surélevé */
+.al-nav-plus {
+  flex: 0 0 64px;
+  height: 64px;
+  margin-top: -26px;
+  margin-bottom: 8px;
+  border: 4px solid var(--al-bg);
+  border-radius: 50%;
+  background: var(--al-gradient);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--al-shadow-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.al-nav-plus:active { transform: scale(0.92); }
+
+
+/* ---------- 9. RECHERCHE, FILTRES, ONGLETS ---------- */
+.al-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  height: 50px;
+  background: var(--al-surface);
+  border: 1.5px solid var(--al-border);
+  border-radius: 999px;
+}
+.al-search:focus-within { border-color: var(--al-primary); }
+.al-search-icon { color: var(--al-muted); font-size: 1.1rem; }
+.al-search input {
+  flex: 1;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: var(--al-text);
+  font-size: 1rem;
+}
+.al-search input:focus { border: none; }
+
+/* Pastilles de filtre : Tous / En ligne / Suggestions, Reçues / Envoyées */
+.al-filters {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.al-filters::-webkit-scrollbar { display: none; }
+.al-filter {
+  flex-shrink: 0;
+  padding: 9px 18px;
+  background: var(--al-surface);
+  border: 1.5px solid var(--al-border);
+  border-radius: 999px;
+  color: var(--al-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al-filter.active { background: var(--al-gradient); border-color: transparent; color: #fff; box-shadow: var(--al-shadow-primary); }
+
+/* Onglets à soulignement (détails du groupe : Membres, Messages…) */
+.al-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 6px;
+  border-bottom: 1px solid var(--al-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.al-tabs::-webkit-scrollbar { display: none; }
+.al-tab {
+  flex: 1;
+  padding: 11px 12px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--al-muted);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.al-tab.active { color: var(--al-primary); border-bottom-color: var(--al-primary); }
+body:not(.theme-light) .al-tab.active { color: #B7A8FF; border-bottom-color: #8B7BFF; }
+
+
+/* ---------- 10. LISTE D'AMIS / DE MEMBRES ---------- */
+.al-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.al-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--al-border);
+}
+.al-row:last-child { border-bottom: none; }
+.al-row-main { flex: 1; min-width: 0; }
+.al-row-name {
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.al-row-name em { font-style: normal; font-weight: 500; color: var(--al-muted); }
+.al-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--al-muted);
+}
+.al-row-sub.online { color: var(--al-success); }
+.al-row-sub .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--al-offline); }
+.al-row-sub.online .dot { background: var(--al-online); }
+.al-row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.al-row.tappable { cursor: pointer; }
+.al-row.tappable:active { background: var(--al-primary-soft); }
+
+/* Bouton d'état d'une demande d'ami (Ajouter / Envoyée / Ami) */
+.al-btn.state-sent { background: var(--al-surface-2); color: var(--al-muted); box-shadow: none; }
+.al-btn.state-friend { background: var(--al-success-soft); color: var(--al-success); box-shadow: none; }
+
+/* Bandeau « Découvre plus d'amis » */
+.al-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--al-primary-soft);
+  border: none;
+  border-radius: var(--al-radius);
+  color: var(--al-text);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+.al-banner-icon { font-size: 1.6rem; }
+.al-banner-text { flex: 1; }
+.al-banner-text strong { display: block; font-size: 0.95rem; }
+.al-banner-text span { font-size: 0.82rem; color: var(--al-muted); }
+
+
+/* ---------- 11. CRÉATION DE GROUPE ---------- */
+.al-cover-wrap { display: flex; justify-content: center; margin: 6px 0 18px; }
+.al-cover {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--al-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 2.2rem;
+  cursor: pointer;
+  box-shadow: var(--al-shadow-primary);
+}
+.al-cover img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.al-cover-edit {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--al-surface);
+  border: 2px solid var(--al-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+/* Champ de formulaire avec libellé intégré */
+.al-field {
+  padding: 10px 16px 12px;
+  margin-bottom: 8px;
+  background: var(--al-surface);
+  border: 1.5px solid var(--al-border);
+  border-radius: var(--al-radius);
+}
+.al-field:focus-within { border-color: var(--al-primary); }
+.al-field label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--al-text);
+}
+.al-field input, .al-field textarea {
+  padding: 4px 0 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 1rem;
+  color: var(--al-text);
+}
+.al-field input:focus, .al-field textarea:focus { border: none; }
+.al-field.error { border-color: var(--al-danger); }
+.al-field-error { margin: -2px 4px 8px; font-size: 0.8rem; color: var(--al-danger); }
+
+/* Sélection de membres avec case ronde */
+.al-select-row { cursor: pointer; }
+.al-check {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 2px solid var(--al-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  font-size: 0.85rem;
+  font-weight: 800;
+  transition: all 0.15s var(--al-ease);
+}
+.al-select-row.selected .al-check {
+  background: var(--al-primary);
+  border-color: var(--al-primary);
+  color: #fff;
+}
+
+/* Barre d'action collée en bas (bouton « Créer le groupe ») */
+.al-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px -1.1rem 0;
+  padding: 14px 1.1rem calc(var(--al-safe-bottom) + 14px);
+  background: linear-gradient(to top, var(--al-bg) 70%, transparent);
+}
+
+/* Carte « Partager un lien d'invitation » */
+.al-share-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--al-primary-soft);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius);
+  color: var(--al-text);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+.al-share-card-icon { font-size: 1.7rem; }
+.al-share-card strong { display: block; font-size: 0.98rem; }
+.al-share-card span { font-size: 0.82rem; color: var(--al-muted); }
+
+
+/* ---------- 12. INVITATIONS REÇUES / ENVOYÉES ---------- */
+.al-invite {
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--al-surface);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-lg);
+  box-shadow: var(--al-shadow);
+}
+.al-invite-top { display: flex; align-items: center; gap: 14px; }
+.al-invite-info { flex: 1; min-width: 0; }
+.al-invite-name { font-size: 1.05rem; font-weight: 800; }
+.al-invite-by { margin-top: 3px; font-size: 0.88rem; font-weight: 600; }
+.al-invite-meta { margin-top: 2px; font-size: 0.8rem; color: var(--al-muted); }
+.al-invite-buttons { display: flex; gap: 10px; margin-top: 14px; }
+.al-invite-buttons .al-btn { flex: 1; }
+
+/* Invitation sortie d'écran après accept/refus */
+.al-invite.leaving { opacity: 0; transform: translateX(24px); transition: all 0.25s var(--al-ease); }
+
+
+/* ---------- 13. PARTAGE DE LIEN ---------- */
+.al-share-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  margin: 10px auto 14px;
+  border-radius: 50%;
+  background: var(--al-primary-soft);
+  font-size: 3.4rem;
+}
+.al-share-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--al-success-soft);
+  color: var(--al-success);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.al-share-status.revoked { background: var(--al-danger-soft); color: var(--al-danger); }
+.al-share-text { text-align: center; color: var(--al-muted); line-height: 1.45; margin-bottom: 16px; }
+
+.al-linkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 16px;
+  margin-bottom: 14px;
+  background: var(--al-surface);
+  border: 1.5px solid var(--al-border);
+  border-radius: 999px;
+}
+.al-linkbox input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--al-text);
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+}
+.al-linkbox input:focus { border: none; }
+.al-copy-btn {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--al-primary-soft);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.al-copy-btn.copied { background: var(--al-success-soft); }
+
+.al-info-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--al-primary-soft);
+  border-radius: var(--al-radius);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+/* Options du lien : durée d'expiration / limite d'utilisation */
+.al-options { margin: 6px 0 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.al-options .al-field { margin: 0; }
+.al-options select {
+  width: 100%;
+  padding: 4px 0 0;
+  background: transparent;
+  border: none;
+  color: var(--al-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+.al-options select option { color: #18181B; }
+
+
+/* ---------- 14. DÉTAILS DU GROUPE ---------- */
+.al-group-head { text-align: center; padding: 4px 0 6px; }
+.al-group-avatar-wrap { position: relative; width: 112px; margin: 0 auto 10px; }
+.al-group-avatar-wrap .al-cover-edit { right: 0; bottom: 0; }
+.al-group-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.al-group-meta { margin-top: 4px; font-size: 0.9rem; color: var(--al-muted); }
+
+/* 4 actions rapides rondes : Inviter / Lien / Membres / Plus */
+.al-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 4px; }
+.al-quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--al-text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al-quick-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--al-primary-soft);
+  font-size: 1.3rem;
+  transition: transform 0.12s var(--al-ease);
+}
+.al-quick-item:active .al-quick-icon { transform: scale(0.9); }
+
+/* Menu ⋮ d'un membre (retirer, promouvoir admin…) */
+.al-menu-wrap { position: relative; }
+.al-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 40;
+  min-width: 190px;
+  padding: 6px;
+  background: var(--al-surface);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius-sm);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: none;
+}
+.al-menu.open { display: block; }
+.al-menu button {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--al-text);
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.al-menu button:active { background: var(--al-primary-soft); }
+.al-menu button.danger { color: var(--al-danger); }
+
+
+/* ---------- 15. PROFIL ---------- */
+.al-profile-head { text-align: center; padding: 4px 0 8px; }
+.al-profile-head .al-avatar { margin: 0 auto 10px; }
+.al-profile-name { font-size: 1.5rem; font-weight: 800; }
+.al-profile-handle { margin-top: 2px; color: var(--al-primary); font-weight: 600; font-size: 0.95rem; }
+body:not(.theme-light) .al-profile-handle { color: #B7A8FF; }
+
+.al-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 16px 0;
+  padding: 14px 0;
+  background: var(--al-surface);
+  border: 1px solid var(--al-border);
+  border-radius: var(--al-radius);
+}
+.al-stat { text-align: center; }
+.al-stat + .al-stat { border-left: 1px solid var(--al-border); }
+.al-stat strong { display: block; font-size: 1.3rem; font-weight: 800; }
+.al-stat span { font-size: 0.82rem; color: var(--al-muted); font-weight: 600; }
+
+/* Liste de menu : Mes groupes, Mes amis, Notifications… */
+.al-menu-list { background: var(--al-surface); border: 1px solid var(--al-border); border-radius: var(--al-radius); overflow: hidden; }
+.al-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 16px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--al-border);
+  color: var(--al-text);
+  text-align: left;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.al-menu-item:last-child { border-bottom: none; }
+.al-menu-item:active { background: var(--al-primary-soft); }
+.al-menu-item-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--al-primary-soft);
+  font-size: 1.15rem;
+}
+.al-menu-item-label { flex: 1; }
+
+
+/* ---------- 16. ÉTATS : VIDE, CHARGEMENT, ERREUR ---------- */
+.al-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2rem 1.2rem;
+  margin-top: 10px;
+  background: var(--al-primary-soft);
+  border-radius: var(--al-radius);
+  text-align: center;
+}
+.al-empty-icon { font-size: 2.2rem; }
+.al-empty strong { font-size: 1rem; }
+.al-empty p { max-width: 260px; font-size: 0.88rem; line-height: 1.4; color: var(--al-muted); }
+.al-empty .al-btn { margin-top: 8px; }
+
+/* Squelettes de chargement */
+.al-skeleton {
+  border-radius: var(--al-radius);
+  background: linear-gradient(90deg, var(--al-surface) 25%, var(--al-surface-2) 50%, var(--al-surface) 75%);
+  background-size: 200% 100%;
+  animation: al-shimmer 1.3s infinite linear;
+}
+.al-skeleton.card { height: 76px; margin-bottom: 10px; }
+.al-skeleton.row { height: 56px; margin-bottom: 8px; border-radius: var(--al-radius-sm); }
+@keyframes al-shimmer { to { background-position: -200% 0; } }
+
+/* Erreur réseau avec bouton « Réessayer » */
+.al-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 10px 0;
+  background: var(--al-danger-soft);
+  border-radius: var(--al-radius);
+  color: var(--al-danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.al-error span { flex: 1; }
+
+
+/* ---------- 17. TOASTS ET CONFIRMATIONS ---------- */
+/* Complète le #toast existant : variantes succès / erreur */
+#toast.success { border-left: 4px solid var(--al-success); }
+#toast.error { border-left: 4px solid var(--al-danger); }
+
+/* Boîte de confirmation (réutilise .modal / .modal-box existants) */
+.modal-box.al-confirm { text-align: center; border-radius: var(--al-radius-lg); }
+.modal-box.al-confirm .al-confirm-icon { font-size: 2.2rem; margin-bottom: 6px; }
+.modal-box.al-confirm p { color: var(--al-muted); font-size: 0.92rem; line-height: 1.4; }
+.modal-box.al-confirm .modal-btns { flex-direction: column; }
+
+
+/* ---------- 18. PAGE D'INVITATION PAR LIEN ---------- */
+.al-join {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.4rem;
+  text-align: center;
+}
+.al-join .al-avatar { margin-bottom: 8px; }
+.al-join h1 { font-size: 1.5rem; font-weight: 800; }
+.al-join p { color: var(--al-muted); line-height: 1.45; }
+.al-join .al-btn { margin-top: 10px; }
+
+
+/* ---------- 19. PETITS ÉCRANS ET ACCESSIBILITÉ ---------- */
+@media (max-width: 360px) {
+  .al-welcome h1 { font-size: 1.45rem; }
+  .al-body { padding-left: 0.85rem; padding-right: 0.85rem; }
+  .al-actions { gap: 8px; }
+  .al-action { padding: 14px 6px; }
+  .al-nav-item { font-size: 0.62rem; }
+  .al-nav-plus { flex-basis: 58px; height: 58px; }
+  .al-quick-icon { width: 46px; height: 46px; }
+  .al-options { grid-template-columns: 1fr; }
+}
+
+/* Zones tactiles confortables (≥ 44 px) sur écrans tactiles */
+@media (pointer: coarse) {
+  .al-filter, .al-tab { min-height: 44px; }
+}
+
+/* Respecte le réglage « réduire les animations » d'Android */
+@media (prefers-reduced-motion: reduce) {
+  .al-btn, .al-card, .al-invite, .al-check, .al-quick-icon { transition: none; }
+  .al-spinner, .al-btn[aria-busy="true"]::after, .al-skeleton { animation: none; }
+}
+
+/* Focus clavier visible (version navigateur) */
+.al-btn:focus-visible, .al-card:focus-visible, .al-nav-item:focus-visible,
+.al-filter:focus-visible, .al-tab:focus-visible, .al-icon-btn:focus-visible {
+  outline: 3px solid var(--al-primary-2);
+  outline-offset: 2px;
+}
