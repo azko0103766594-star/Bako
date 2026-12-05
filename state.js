@@ -48,4 +48,5 @@ function save() {
 
 function setUser(user) {
   state.user = user;
+  if (typeof applyWaitlist === "function") applyWaitlist(user && user.waitlist);
 }
