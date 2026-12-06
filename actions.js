@@ -172,7 +172,7 @@ function openPrivateEditModal() {
   document.getElementById('private-edit-name').value = chat.otherName || '';
   const preview = document.getElementById('private-avatar-preview');
   if (chat.otherAvatar) {
-    preview.innerHTML = '<img src="' + chat.otherAvatar + '">';
+    preview.innerHTML = '<img src="' + safeUrl(chat.otherAvatar) + '">';
     preview.dataset.src = chat.otherAvatar;
   } else {
     preview.innerHTML = '<span>+</span>';
