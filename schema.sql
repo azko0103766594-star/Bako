@@ -204,7 +204,7 @@ CREATE TABLE IF NOT EXISTS user_countries (
 
 CREATE INDEX IF NOT EXISTS idx_user_countries_country ON user_countries (country);
 
-INSERT INTO app_limits (country, max_users) VALUES ('CI', 150), ('ML', 50) ON CONFLICT DO NOTHING;
+INSERT INTO app_limits (country, max_users) VALUES ('CI', 150), ('ML', 50), ('TG', 50), ('US', 50) ON CONFLICT DO NOTHING;
 
 -- Liste d'attente (pays non ouverts ou complets) : compte créé, fonctionnalités bloquées
 CREATE TABLE IF NOT EXISTS waitlist (

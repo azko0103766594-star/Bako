@@ -2907,7 +2907,7 @@ async function ensureSchema() {
     `);
     await query(`CREATE INDEX IF NOT EXISTS idx_waitlist_country ON waitlist (country, created_at)`);
     await query(`CREATE INDEX IF NOT EXISTS idx_user_countries_country ON user_countries (country)`);
-    await query(`INSERT INTO app_limits (country, max_users) VALUES ('CI', 150), ('ML', 50) ON CONFLICT DO NOTHING`);
+    await query(`INSERT INTO app_limits (country, max_users) VALUES ('CI', 150), ('ML', 50), ('TG', 50), ('US', 50) ON CONFLICT DO NOTHING`);
     await query(`CREATE INDEX IF NOT EXISTS idx_users_username_lower ON users (lower(username))`).catch(() => {});
     await query(`CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (lower(email))`).catch(() => {});
     await ensureStatusSchema(query); // tables statuses + status_views (additif)
