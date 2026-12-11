@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Align – Administration</title>
+<style>
+  :root {
+    --bg: #F6F5FB; --surface: #FFFFFF; --text: #14122B; --muted: #6B6890; --border: #E2DFF0;
+    --primary: #5B3CF0; --primary-2: #7C3AED; --danger: #DC2626; --ok: #16A34A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0E0D1A; --surface: #171628; --text: #F1F0FA; --muted: #9A98BD; --border: #2A2842; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  [hidden] { display: none !important; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .who { color: var(--muted); font-size: 0.85rem; }
+  label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 4px; }
+  input[type=email], input[type=password], input[type=text], textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  button { font: inherit; cursor: pointer; }
+  .btn { padding: 11px 18px; border: 0; border-radius: 999px; background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; font-weight: 700; }
+  .btn.soft { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: var(--danger); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .seg { display: flex; gap: 8px; margin-bottom: 4px; }
+  .seg button { flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); font-weight: 700; }
+  .seg button[aria-pressed=true] { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .sw { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); padding: 0; }
+  .sw button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--primary); border-color: var(--text); }
+  .preview { margin-top: 12px; border-radius: 12px; min-height: 120px; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; font-weight: 700; font-size: 1.3rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg { margin-top: 12px; font-size: 0.9rem; min-height: 1.2em; }
+  .msg.err { color: var(--danger); } .msg.ok { color: var(--ok); }
+  .bar { height: 4px; background: var(--border); border-radius: 4px; margin-top: 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--primary); transition: width .2s; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+  .item:first-of-type { border-top: 0; }
+  .thumb { flex: 0 0 56px; height: 56px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: var(--bg); font-size: 0.7rem; text-align: center; padding: 4px; word-break: break-word; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .meta { flex: 1; min-width: 0; font-size: 0.85rem; color: var(--muted); }
+  .meta b { display: block; color: var(--text); font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: var(--muted); text-align: center; padding: 12px 0; }
+  #login { max-width: 400px; margin: 10vh auto 0; }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ===== Connexion ===== -->
+  <section id="login" class="card" hidden>
+    <h1>Administration Align</h1>
+    <p class="who">Accès réservé. Connecte-toi avec l'adresse administrateur.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="l-email">E-mail</label>
+      <input id="l-email" type="email" autocomplete="username" required>
+      <label for="l-pass">Mot de passe</label>
+      <input id="l-pass" type="password" autocomplete="current-password" required>
+      <div style="margin-top:16px"><button class="btn" id="l-btn" type="submit">Se connecter</button></div>
+      <div class="msg" id="l-msg" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- ===== Tableau de bord ===== -->
+  <section id="dash" hidden>
+    <div class="top">
+      <div>
+        <h1>Administration Align</h1>
+        <div class="who" id="who"></div>
+      </div>
+      <button class="btn soft" id="logout" type="button">Se déconnecter</button>
+    </div>
+
+    <div class="card">
+      <h2>Publier un statut officiel</h2>
+      <div class="who" style="margin:-6px 0 8px">Publié au nom d'« <span id="off-name"></span> » et visible par tous les utilisateurs.</div>
+      <div class="seg" id="kind" role="group" aria-label="Type de statut">
+        <button type="button" data-k="text" aria-pressed="true">✏️ Texte</button>
+        <button type="button" data-k="image" aria-pressed="false">📷 Photo</button>
+        <button type="button" data-k="video" aria-pressed="false">🎥 Vidéo</button>
+      </div>
+
+      <div id="p-text">
+        <label for="t-content">Texte (700 caractères max)</label>
+        <textarea id="t-content" maxlength="700" placeholder="Écris le message officiel…"></textarea>
+        <label>Fond</label><div class="sw" id="sw-bg"></div>
+        <label>Couleur du texte</label><div class="sw" id="sw-fg"></div>
+        <div class="preview" id="t-prev">Aperçu</div>
+      </div>
+
+      <div id="p-media" hidden>
+        <label for="m-file" id="m-label">Fichier</label>
+        <input id="m-file" type="file">
+        <label for="m-cap">Légende (200 caractères max, facultatif)</label>
+        <input id="m-cap" type="text" maxlength="200">
+      </div>
+
+      <div style="margin-top:16px"><button class="btn" id="publish" type="button">Publier</button></div>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <div class="msg" id="p-msg" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Statuts officiels actifs (24 h)</h2>
+      <div id="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Changer le mot de passe</h2>
+      <form id="pw-form">
+        <label for="pw-cur">Mot de passe actuel</label>
+        <input id="pw-cur" type="password" autocomplete="current-password" required>
+        <label for="pw-new">Nouveau mot de passe (12 caractères minimum)</label>
+        <input id="pw-new" type="password" autocomplete="new-password" minlength="12" required>
+        <div style="margin-top:16px"><button class="btn soft" type="submit">Mettre à jour</button></div>
+        <div class="msg" id="pw-msg" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'align_admin_token';           // sessionStorage : effacé à la fermeture de l'onglet
+  var MAX_IMG = 3 * 1024 * 1024, MAX_VID = 20 * 1024 * 1024;
+  var BG = ['#5B3CF0', '#7C3AED', '#DB2777', '#E11D48', '#EA580C', '#CA8A04', '#16A34A', '#0891B2', '#1D4ED8', '#111827'];
+  var FG = ['#FFFFFF', '#111827', '#FDE68A', '#BBF7D0', '#BFDBFE', '#FBCFE8'];
+  var st = { kind: 'text', bg: BG[0], fg: FG[0], busy: false };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function token() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { t ? sessionStorage.setItem(KEY, t) : sessionStorage.removeItem(KEY); } catch (e) {} }
+  function say(id, text, kind) { var m = $(id); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { Authorization: 'Bearer ' + token() };
+    if (opts.json) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(opts.json); }
+    return fetch(path, { method: opts.method || 'GET', headers: headers, body: opts.body }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && path !== '/api/admin/login') { showLogin('Session expirée, reconnecte-toi.'); }
+        if (!r.ok) { var e = new Error(d.error || 'Erreur'); e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+
+  function showLogin(msg) {
+    setToken('');
+    $('dash').hidden = true; $('login').hidden = false;
+    say('l-msg', msg || '', msg ? 'err' : '');
+    $('l-pass').value = '';
+  }
+  function showDash(info) {
+    $('login').hidden = true; $('dash').hidden = false;
+    var off = (info && info.official) || {};
+    $('who').textContent = 'Connecté : ' + (info.email || '') + ' · profil public : ' + (off.username || off.id || 'align_official');
+    $('off-name').textContent = off.name || 'Align Officiel';
+    if (off.missing) say('p-msg', "Le profil officiel est introuvable dans Neon : la publication échouera.", 'err');
+    loadList();
+  }
+
+  /* ---------- connexion ---------- */
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = $('l-btn'); b.disabled = true; say('l-msg', '');
+    api('/api/admin/login', { method: 'POST', json: { email: $('l-email').value, password: $('l-pass').value } })
+      .then(function (d) { setToken(d.token); $('l-pass').value = ''; showDash(d); })
+      .catch(function (err) { say('l-msg', err.message, 'err'); })
+      .then(function () { b.disabled = false; });
+  });
+  $('logout').onclick = function () {
+    api('/api/admin/logout', { method: 'POST', json: {} }).catch(function () {}).then(function () { showLogin(''); });
+  };
+
+  /* ---------- type de statut ---------- */
+  function setKind(k) {
+    st.kind = k;
+    Array.prototype.forEach.call($('kind').children, function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); });
+    $('p-text').hidden = k !== 'text';
+    $('p-media').hidden = k === 'text';
+    var f = $('m-file'); f.value = '';
+    f.accept = k === 'image' ? 'image/jpeg,image/png,image/webp,image/gif' : 'video/mp4,video/webm,video/quicktime,video/3gpp';
+    $('m-label').textContent = k === 'image' ? 'Photo (3 Mo max)' : 'Vidéo (20 Mo max, coupée à 30 s)';
+    say('p-msg', '');
+  }
+  Array.prototype.forEach.call($('kind').children, function (b) { b.onclick = function () { setKind(b.dataset.k); }; });
+
+  function swatches(id, colors, key) {
+    var box = $(id); box.textContent = '';
+    colors.forEach(function (c) {
+      var b = el('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', c);
+      b.setAttribute('aria-pressed', st[key] === c ? 'true' : 'false');
+      b.onclick = function () { st[key] = c; swatches(id, colors, key); preview(); };
+      box.appendChild(b);
+    });
+  }
+  function preview() {
+    var p = $('t-prev');
+    p.style.background = st.bg; p.style.color = st.fg;
+    p.textContent = $('t-content').value || 'Aperçu';
+  }
+  $('t-content').addEventListener('input', preview);
+  swatches('sw-bg', BG, 'bg'); swatches('sw-fg', FG, 'fg'); preview();
+
+  /* ---------- publication ---------- */
+  $('publish').onclick = function () {
+    if (st.busy) return;
+    var fd = new FormData(), file = null, jsonBody = null;
+    fd.append('type', st.kind);
+    if (st.kind === 'text') {
+      var txt = $('t-content').value.trim();
+      if (!txt) return say('p-msg', 'Écris un texte.', 'err');
+      jsonBody = { type: 'text', content: txt, background_color: st.bg, text_color: st.fg }; // texte : JSON
+    } else {
+      file = $('m-file').files[0];
+      if (!file) return say('p-msg', 'Choisis un fichier.', 'err');
+      if (st.kind === 'image' && !/^image\//.test(file.type)) return say('p-msg', 'Ce fichier n\'est pas une photo.', 'err');
+      if (st.kind === 'video' && !/^video\//.test(file.type)) return say('p-msg', 'Ce fichier n\'est pas une vidéo.', 'err');
+      if (file.size > (st.kind === 'image' ? MAX_IMG : MAX_VID)) return say('p-msg', 'Fichier trop lourd.', 'err');
+      fd.append('content', $('m-cap').value.trim());
+      fd.append('file', file);
+    }
+    st.busy = true; $('publish').disabled = true; say('p-msg', 'Publication…');
+    var bar = $('bar'); bar.hidden = false; bar.firstChild.style.width = '0';
+    var x = new XMLHttpRequest();
+    x.open('POST', '/api/admin/statuses');
+    x.setRequestHeader('Authorization', 'Bearer ' + token());
+    x.upload.onprogress = function (e) { if (e.lengthComputable) bar.firstChild.style.width = Math.round(e.loaded / e.total * 100) + '%'; };
+    x.onload = function () {
+      var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      st.busy = false; $('publish').disabled = false; bar.hidden = true;
+      if (x.status === 401) return showLogin('Session expirée, reconnecte-toi.');
+      if (x.status >= 200 && x.status < 300) {
+        say('p-msg', 'Statut officiel publié ✓', 'ok');
+        $('t-content').value = ''; $('m-cap').value = ''; $('m-file').value = ''; preview();
+        loadList();
+      } else say('p-msg', d.error || 'Publication impossible', 'err');
+    };
+    x.onerror = function () { st.busy = false; $('publish').disabled = false; bar.hidden = true; say('p-msg', 'Réseau indisponible', 'err'); };
+    if (jsonBody) { x.setRequestHeader('Content-Type', 'application/json'); x.send(JSON.stringify(jsonBody)); }
+    else x.send(fd);
+  };
+
+  /* ---------- liste + suppression ---------- */
+  function when(ts) {
+    var d = new Date(Number(ts) * 1000);
+    return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+  function loadList() {
+    api('/api/admin/statuses').then(function (d) {
+      var box = $('list'); box.textContent = '';
+      var rows = d.statuses || [];
+      if (!rows.length) return box.appendChild(el('div', 'empty', 'Aucun statut officiel actif.'));
+      rows.forEach(function (s) {
+        var row = el('div', 'item');
+        var th = el('div', 'thumb');
+        if (s.type === 'image' && /^https:\/\//i.test(s.media_url || '')) { var im = document.createElement('img'); im.alt = ''; im.src = s.media_url; th.appendChild(im); }
+        else if (s.type === 'video') th.textContent = '🎥 Vidéo';
+        else { th.textContent = s.content || ''; if (/^#[0-9a-f]{6}$/i.test(s.background_color || '')) th.style.background = s.background_color; if (/^#[0-9a-f]{6}$/i.test(s.text_color || '')) th.style.color = s.text_color; }
+        row.appendChild(th);
+        var meta = el('div', 'meta');
+        meta.appendChild(el('b', null, s.content || (s.type === 'image' ? 'Photo' : 'Vidéo')));
+        meta.appendChild(el('span', null, when(s.created_at) + ' · 👁 ' + (s.view_count || 0) + ' · ❤️ ' + (s.like_count || 0) + ' · expire ' + when(s.expires_at)));
+        row.appendChild(meta);
+        var del = el('button', 'btn danger', 'Supprimer'); del.type = 'button';
+        del.onclick = function () {
+          if (!confirm('Supprimer ce statut officiel pour tout le monde ?')) return;
+          del.disabled = true;
+          api('/api/admin/statuses/' + encodeURIComponent(s.id), { method: 'DELETE' })
+            .then(loadList).catch(function (e) { del.disabled = false; say('p-msg', e.message, 'err'); });
+        };
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }).catch(function (e) { if (e.status !== 401) say('p-msg', e.message, 'err'); });
+  }
+
+  /* ---------- mot de passe ---------- */
+  $('pw-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    api('/api/admin/password', { method: 'POST', json: { currentPassword: $('pw-cur').value, newPassword: $('pw-new').value } })
+      .then(function () { say('pw-msg', 'Mot de passe mis à jour. Les autres appareils sont déconnectés.', 'ok'); $('pw-cur').value = ''; $('pw-new').value = ''; })
+      .catch(function (err) { say('pw-msg', err.message, 'err'); });
+  });
+
+  /* ---------- démarrage ---------- */
+  if (token()) {
+    api('/api/admin/me').then(showDash).catch(function () { showLogin(''); });
+  } else showLogin('');
+})();
+</script>
+</body>
+</html>
